@@ -75,13 +75,21 @@ footer{padding:28px 0 40px;color:var(--muted);font-size:15px;border-top:1px soli
   .btn.ghost{margin:12px 0 0}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+[hidden]{display:none!important}
+.tag{display:inline-block;font-size:14px;font-weight:500;padding:4px 12px;border-radius:999px;background:var(--soft);margin:0 8px 14px 0}
+.tag.ongoing{background:var(--accent);color:var(--accent-ink)}
+.card a.more{display:inline-block;margin-top:16px;color:var(--accent);font-weight:500}
+.quote p{color:var(--ink);font-size:18px}
+.quote cite{display:block;margin-top:16px;font-style:normal;color:var(--muted);font-size:15px}
+.extra{color:var(--muted);margin:26px 0 0}
+.extra a{color:var(--accent)}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
     <a class="logo" href="#top"><i>M</i>Marks Logics</a>
-    <nav><a href="#work">What we do</a><a href="#tech">Technology</a><a href="#contact">Contact</a></nav>
+    <nav><a href="#work">What we do</a><a href="#projects" id="navProjects">Projects</a><a href="#feedback" id="navFeedback">Feedback</a><a href="#contact">Contact</a></nav>
   </header>
 
   <main id="top">
@@ -89,7 +97,7 @@ footer{padding:28px 0 40px;color:var(--muted);font-size:15px;border-top:1px soli
       <div>
         <h1>Apps and websites, built properly.</h1>
         <p>Marks Logics India builds its own mobile apps and creates websites for clients. We keep things simple, fast and easy to use.</p>
-        <a class="btn" href="tel:+917012009586">Call 7012009586</a>
+        <a class="btn" id="callHero" href="tel:+917012009586">Call 7012009586</a>
         <a class="btn ghost" href="#work">See what we do</a>
       </div>
       <div class="art" aria-hidden="true">
@@ -118,18 +126,78 @@ footer{padding:28px 0 40px;color:var(--muted);font-size:15px;border-top:1px soli
     <section id="tech">
       <h2>Technology we use</h2>
       <p class="lead">Modern, widely supported tools, so your product stays fast and easy to maintain.</p>
-      <div class="stack"><span>React</span><span>Flutter</span><span>Node.js</span><span>HTML &amp; CSS</span><span>Firebase</span><span>Cloud hosting</span></div>
+      <div class="stack" id="stack"></div>
+    </section>
+
+    <section id="projects">
+      <h2>Our projects</h2>
+      <p class="lead">Apps we own and websites we are building or have delivered.</p>
+      <div class="grid" id="projectList"></div>
+    </section>
+
+    <section id="feedback">
+      <h2>What clients say</h2>
+      <p class="lead">Feedback from the people we have worked with.</p>
+      <div class="grid" id="feedbackList"></div>
     </section>
 
     <section id="contact" class="contact">
       <h2>Have a project in mind?</h2>
       <p class="lead">Call us and tell us what you need. We will tell you how we can build it.</p>
-      <a class="phone-no" href="tel:+917012009586">7012009586</a>
-      <a class="btn" href="tel:+917012009586">Call now</a>
+      <a class="phone-no" id="phoneBig" href="tel:+917012009586">7012009586</a>
+      <a class="btn" id="callNow" href="tel:+917012009586">Call now</a>
+      <p class="extra" id="contactExtra"></p>
     </section>
   </main>
 
-  <footer>© 2026 Marks Logics India Pvt. Ltd.</footer>
+  <footer id="foot">© 2026 Marks Logics India Pvt. Ltd.</footer>
 </div>
+<script src="content.js"></script>
+<script>
+(function(){
+  var S = window.SITE || {};
+  var $ = function(id){return document.getElementById(id)};
+  function el(tag, cls, text){var e=document.createElement(tag); if(cls) e.className=cls; if(text!==undefined) e.textContent=text; return e;}
+  function safeUrl(u){return /^https?:\/\//i.test(u||"") ? u : "";}
+
+  var digits = String(S.phone||"").replace(/\D/g,"");
+  var tel = digits ? "tel:+" + (digits.length===10 ? "91"+digits : digits) : "#contact";
+  var phone = S.phone || "";
+  $("callHero").href = tel; $("callHero").textContent = "Call " + phone;
+  $("callNow").href = tel; $("phoneBig").href = tel; $("phoneBig").textContent = phone;
+
+  var extra = $("contactExtra");
+  if (S.email){ var a = el("a","",S.email); a.href = "mailto:" + S.email; extra.appendChild(a); }
+  if (S.address){ if (extra.firstChild) extra.appendChild(el("br")); extra.appendChild(document.createTextNode(S.address)); }
+  if (!extra.firstChild) extra.hidden = true;
+
+  var stack = $("stack");
+  (S.tech||[]).forEach(function(t){ stack.appendChild(el("span","",t)); });
+
+  var P = S.projects||[];
+  if (!P.length){ $("projects").hidden = true; $("navProjects").hidden = true; }
+  P.forEach(function(p){
+    var c = el("div","card");
+    if (p.type) c.appendChild(el("span","tag",p.type));
+    if (p.status) c.appendChild(el("span","tag" + (/ongoing/i.test(p.status) ? " ongoing" : ""), p.status));
+    c.appendChild(el("h3","",p.name||""));
+    c.appendChild(el("p","",p.description||""));
+    var u = safeUrl(p.link);
+    if (u){ var l = el("a","more","Visit"); l.href = u; l.target = "_blank"; l.rel = "noopener"; c.appendChild(l); }
+    $("projectList").appendChild(c);
+  });
+
+  var F = S.feedback||[];
+  if (!F.length){ $("feedback").hidden = true; $("navFeedback").hidden = true; }
+  F.forEach(function(f){
+    var c = el("div","card quote");
+    c.appendChild(el("p","",f.text||""));
+    c.appendChild(el("cite","",[f.name, f.company].filter(Boolean).join(", ")));
+    $("feedbackList").appendChild(c);
+  });
+
+  if (S.company) $("foot").textContent = "© " + new Date().getFullYear() + " " + S.company;
+})();
+</script>
 </body>
 </html>
